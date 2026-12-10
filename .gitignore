@@ -1,0 +1,28 @@
+# Allow-list: everything is ignored unless listed below.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/LICENSE
+!/Makefile
+!/simulation/
+!/analysis/
+!/results/
+!/figures/
+
+# Never tracked, even inside allowed folders
+simulation/results/
+simulation/out/
+*.vec
+*.vci
+*.sca
+*.elog
+*.log
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+~$*
