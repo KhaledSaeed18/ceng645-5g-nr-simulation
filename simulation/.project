@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<projectDescription>
+	<name>ceng645</name>
+	<comment>Single-cell 5G NR study (NED and ini only; uses INET 4.5.4 and Simu5G 1.3.0)</comment>
+	<projects>
+		<project>inet</project>
+		<project>simu5G</project>
+	</projects>
+	<buildSpec>
+	</buildSpec>
+	<natures>
+		<nature>org.omnetpp.main.omnetppnature</nature>
+	</natures>
+</projectDescription>
