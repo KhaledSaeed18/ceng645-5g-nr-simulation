@@ -134,7 +134,8 @@ def v1_user_load(summary: pd.DataFrame, sc: Scenario, **_) -> Figure:
     _errorbar(a, n, s, "plr_pct", style.Series("Loss, all UEs", style.TERRACOTTA, "o"))
     _errorbar(a, n, s, "rb_utilisation_pct",
               style.Series("RB utilisation", style.MOSS, "s"), ls=(0, (4, 2)))
-    a.set(ylabel="Percent (%)", ylim=(0, 100))
+    # Headroom above 100 % keeps the legend clear of the data.
+    a.set(ylabel="Percent (%)", ylim=(0, 128), yticks=range(0, 101, 20))
     _panel_label(a, "(d) Packet loss and RB utilisation")
     a.legend(loc="upper left")
 
@@ -155,14 +156,15 @@ def v1_capacity_check(ue: pd.DataFrame, sc: Scenario, **_) -> Figure:
     lim = max(110, p.predicted_pct.max() * 1.05)
     ax.plot([0, 100], [0, 100], color=style.NEUTRAL, ls="--", lw=0.9)
     ax.axvline(100, color=style.LINE, lw=0.8)
+    ax.text(98, 4, "demand = capacity", rotation=90, ha="right", va="bottom",
+            color=style.MUTED, fontsize="small")
     for n, g in p.groupby("n_ue"):
         ser = LOAD[n]
         ax.scatter(g.predicted_pct, g.simulated_pct, s=14, color=ser.color, marker=ser.marker,
                    label=ser.label, linewidths=0)
     ax.set(xlim=(0, lim), ylim=(0, 105), xlabel="Predicted RB utilisation (%)",
            ylabel="Simulated RB utilisation (%)")
-    ax.grid(axis="both")
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left")
     return fig
 
 
@@ -205,8 +207,8 @@ def v2b_distance(ue: pd.DataFrame, sc: Scenario, **_) -> Figure:
         ax.scatter(g.distance_m, g.throughput_mbps, s=8, color=ser.color, marker=ser.marker,
                    alpha=0.55, linewidths=0, label=ser.label)
     ax.axhline(sc.demand_mbps, color=style.NEUTRAL, ls="--", lw=0.9)
-    ax.set(xlabel="Distance to gNB (m)", ylabel="Throughput (Mbit/s)",
-           ylim=(0, sc.demand_mbps * 1.15))
+    top = max(sc.demand_mbps * 1.15, u.throughput_mbps.max() * 1.05)
+    ax.set(xlabel="Distance to gNB (m)", ylabel="Throughput (Mbit/s)", ylim=(0, top))
     ax.legend(loc="lower left", markerscale=1.6)
     return fig
 
