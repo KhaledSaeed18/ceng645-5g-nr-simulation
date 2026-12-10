@@ -13,6 +13,7 @@
 # Never tracked, even inside allowed folders
 simulation/results/
 simulation/out/
+simulation/Makefile.*
 *.vec
 *.vci
 *.sca
