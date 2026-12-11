@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
+from matplotlib.patches import FancyBboxPatch
 
 from . import style
 from .settings import FIGURES, Scenario
@@ -22,10 +23,12 @@ def figure(func: Callable[..., Figure]) -> Callable[..., Figure]:
 
 
 def save(fig: Figure, name: str) -> None:
+    """Write PDF and PNG. No tool names or timestamps, so re-rendering gives identical files."""
     FIGURES.mkdir(exist_ok=True)
+    meta = {"pdf": {"Creator": None, "Producer": None, "CreationDate": None},
+            "png": {"Software": None}}
     for ext in ("pdf", "png"):
-        fig.savefig(FIGURES / f"{name}.{ext}", metadata={"Creator": None, "Producer": None}
-                    if ext == "pdf" else None)
+        fig.savefig(FIGURES / f"{name}.{ext}", metadata=meta[ext])
     plt.close(fig)
 
 
@@ -47,6 +50,101 @@ def _bars(ax: Axes, s: pd.DataFrame, kpi: str) -> None:
 
 def _panel_label(ax: Axes, text: str) -> None:
     ax.set_title(text, loc="left", pad=6)
+
+
+# --------------------------------------------------------------------------- diagrams
+
+def _canvas(height_cm: float, xmax: float, ymax: float) -> tuple[Figure, Axes]:
+    fig, ax = plt.subplots(figsize=(FULL_WIDTH, height_cm * CM))
+    ax.set(xlim=(0, xmax), ylim=(0, ymax))
+    ax.axis("off")
+    return fig, ax
+
+
+def _box(ax: Axes, x: float, y: float, w: float, h: float, title: str, sub: str = "",
+         accent: bool = False) -> None:
+    """Rounded box centred on (x, y) with a title and an optional muted second line."""
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h,
+                                boxstyle="round,pad=0,rounding_size=1.2",
+                                facecolor=style.BAND if accent else "white",
+                                edgecolor=style.TERRACOTTA if accent else style.LINE,
+                                linewidth=1.0 if accent else 0.8))
+    if sub:
+        ax.text(x, y + h * 0.24, title, ha="center", va="center", weight="medium", fontsize=8)
+        ax.text(x, y - h * 0.13, sub, ha="center", va="center", color=style.MUTED,
+                fontsize=SMALL, linespacing=1.3)
+    else:
+        ax.text(x, y, title, ha="center", va="center", weight="medium", fontsize=8)
+
+
+def _arrow(ax: Axes, x0: float, y0: float, x1: float, y1: float, label: str = "",
+           above: bool = True, dashed: bool = False, color: str = style.MUTED) -> None:
+    ax.annotate("", xy=(x1, y1), xytext=(x0, y0),
+                arrowprops={"arrowstyle": "-|>", "color": color, "lw": 0.9, "shrinkA": 0,
+                            "shrinkB": 0, "mutation_scale": 8,
+                            "linestyle": (0, (3, 2)) if dashed else "-"})
+    if label:
+        ax.text((x0 + x1) / 2, (y0 + y1) / 2 + (1.6 if above else -1.6), label,
+                ha="center", va="bottom" if above else "top", color=style.MUTED, fontsize=SMALL)
+
+
+# Diagram coordinates run 0-100 across the 16 cm figure, so one unit is 1.6 mm. At SMALL size
+# one character is about 0.9 units wide: box widths and gaps below are sized from their text.
+SMALL = 6.3
+
+
+@figure
+def architecture(**_) -> Figure:
+    """End-to-end downlink path, from the application server to the UEs."""
+    fig, ax = _canvas(5.6, 100, 35)
+    y, h = 20, 14
+    nodes = [  # left edge, width, title, subtitle
+        (0, 11, "Server", "CBR source\none per UE"),
+        (17, 8, "Router", "IPv4"),
+        (31, 11, "UPF", "5G core\nuser plane"),
+        (54, 21, "gNB", "PDCP · RLC · MAC · PHY\nMaxCI or PF scheduler\n3.5 GHz · 51 RBs"),
+        (87, 13, "UEs", "N = 5, 15, 30\nCBR sink"),
+    ]
+    for left, w, title, sub in nodes:
+        _box(ax, left + w / 2, y, w, h, title, sub, accent=title == "gNB")
+    labels = ["", "", "GTP-U tunnel", "NR downlink"]
+    for (l0, w0, *_), (l1, *_), label in zip(nodes[:-1], nodes[1:], labels, strict=True):
+        radio = label == "NR downlink"
+        _arrow(ax, l0 + w0 + 0.6, y, l1 - 0.6, y, label,
+               color=style.TERRACOTTA if radio else style.MUTED)
+    ax.text(21, y - h / 2 - 1.5, "Ethernet links", ha="center", va="top", color=style.MUTED,
+            fontsize=SMALL)
+    _box(ax, 80, 4.5, 24, 8, "6 neighbour cells", "same carrier, 50 % RB load")
+    _arrow(ax, 90, 8.5, 93, y - h / 2 - 0.4, dashed=True, color=style.NEUTRAL)
+    ax.text(90.6, 10.8, "interference ", ha="right", va="center", color=style.MUTED,
+            fontsize=SMALL)
+    ax.text(0, 33.5, "Wired network and 5G core", ha="left", va="center", color=style.MUTED,
+            fontsize=SMALL)
+    ax.text(54, 33.5, "Radio access network", ha="left", va="center", color=style.MUTED,
+            fontsize=SMALL)
+    for y0, y1 in ((0.5, 12.5), (27.5, 35)):  # divider, interrupted where the tunnel crosses it
+        ax.plot([48, 48], [y0, y1], color=style.LINE, lw=0.8, ls=(0, (2, 2)))
+    return fig
+
+
+@figure
+def pipeline(**_) -> Figure:
+    """From configuration to figures: what `make all` runs."""
+    fig, ax = _canvas(2.6, 100, 16)
+    steps = [
+        ("Configure", "omnetpp.ini\nparams/*.ini"),
+        ("Simulate", "simu5g in Cmdenv\n60 runs in parallel"),
+        ("Export", "raw .sca and .vec\nopp_scavetool to CSV"),
+        ("Compute KPIs", "per UE and per run\nmean ± 95 % CI"),
+        ("Publish", "results/ as CSV\nfigures/ as PDF, PNG"),
+    ]
+    w, gap = 18.4, 2
+    for i, (title, sub) in enumerate(steps):
+        x = w / 2 + i * (w + gap)
+        _box(ax, x, 8, w, 13, title, sub, accent=title == "Compute KPIs")
+        if i:
+            _arrow(ax, x - w / 2 - gap + 0.4, 8, x - w / 2 - 0.4, 8)
+    return fig
 
 
 # --------------------------------------------------------------------------- scenario
