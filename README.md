@@ -34,10 +34,10 @@ Mean over 10 independent replications, with the 95 % confidence half-width. Ever
 
 | Scenario | Cell throughput (Mbit/s) | Edge-UE throughput (Mbit/s) | Mean delay (ms) | Packet loss (%) | RB utilisation (%) | Jain index |
 |---|--:|--:|--:|--:|--:|--:|
-| 5 UEs, Max C/I | 4.62 ± 0.28 | 0.74 | 13.6 ± 6.8 | 7.6 ± 5.7 | 22.5 | 0.964 |
-| 15 UEs, Max C/I (baseline) | 14.41 ± 0.28 | 0.90 | 21.8 ± 15.0 | 4.0 ± 1.8 | 59.5 | 0.986 |
-| 30 UEs, Max C/I | 26.10 ± 1.27 | 0.69 | 953 ± 228 | 14.1 ± 4.5 | 81.7 | 0.930 |
-| 30 UEs, Proportional Fair | 22.46 ± 1.43 | 0.53 | 3063 ± 526 | 27.6 ± 5.4 | 75.4 | 0.896 |
+| 5 UEs, Max C/I | 4.62&nbsp;±&nbsp;0.28 | 0.74 | 13.6&nbsp;±&nbsp;6.8 | 7.6&nbsp;±&nbsp;5.7 | 22.5 | 0.964 |
+| 15 UEs, Max C/I (baseline) | 14.41&nbsp;±&nbsp;0.28 | 0.90 | 21.8&nbsp;±&nbsp;15.0 | 4.0&nbsp;±&nbsp;1.8 | 59.5 | 0.986 |
+| 30 UEs, Max C/I | 26.10&nbsp;±&nbsp;1.27 | 0.69 | 953&nbsp;±&nbsp;228 | 14.1&nbsp;±&nbsp;4.5 | 81.7 | 0.930 |
+| 30 UEs, Proportional Fair | 22.46&nbsp;±&nbsp;1.43 | 0.53 | 3063&nbsp;±&nbsp;526 | 27.6&nbsp;±&nbsp;5.4 | 75.4 | 0.896 |
 
 - **Up to 15 UEs the cell delivers 92–96 % of the offered load.** At 30 UEs the offered
   30 Mbit/s exceeds what the cell can deliver; queues grow for the whole run, so the mean delay
