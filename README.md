@@ -185,9 +185,10 @@ dividing by 51 predicts the RB utilisation without running the scheduler at all.
 <img src="figures/v1_capacity_check.png" alt="Predicted against simulated RB utilisation" width="420">
 
 Below saturation the points follow the diagonal, on average a few percentage points above it:
-the simulation also spends resource blocks on retransmissions, which the model leaves out. At 30 UEs the model predicts 78–100 % of the carrier, while the simulated utilisation
-levels off near 82 %: the cell is saturated, and the excess demand turns into queueing delay and
-loss instead of more RB usage.
+the simulation also spends resource blocks on retransmissions, which the model leaves out. At
+30 UEs the model predicts 77–100 % of the carrier, while the simulated utilisation levels off near
+82 %: the cell is saturated, and the excess demand turns into queueing delay and loss instead of
+more RB usage.
 
 ### V2-B: Max C/I against Proportional Fair at 30 UEs
 
@@ -197,7 +198,7 @@ Proportional Fair is behind on every metric: 14 % less cell throughput (22.5 aga
 26.1 Mbit/s), lower edge-UE throughput (0.53 against 0.69 Mbit/s), a lower Jain index (0.90
 against 0.93), three times the delay and twice the loss. Panel (e) splits the loss:
 Proportional Fair drops fewer packets (2.6 % against 4.1 %) but leaves far more still queued
-at the end of the run (25.0 % against 10.1 %). Its extra loss is backlog, the same effect as
+at the end of the run (25.0 % against 10.0 %). Its extra loss is backlog, the same effect as
 its longer delay.
 
 ![Per-UE throughput against distance for both schedulers](figures/v2b_distance.png)
