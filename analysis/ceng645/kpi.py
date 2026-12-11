@@ -5,7 +5,9 @@ Measurement window: from the end of the warm-up to the end of the run.
 - Throughput: application bytes received in the window, divided by its length.
 - Delay: mean one-way delay (server to UE application) of the packets received in the window.
 - Packet loss ratio: share of the packets sent in the window (minus the last GRACE_S seconds,
-  which may still be in flight) that never reach the UE application.
+  which may still be in flight) that never reach the UE application. It is split in two:
+  delivery to a UE is in order, so a missing packet sent before the last delivered one was
+  dropped, and one sent after it was still queued when the run stopped.
 - Radio: mean downlink SINR and CQI per UE; resource-block utilisation of the cell
   (mean allocated downlink RBs per slot over the RBs of the carrier).
 """
@@ -31,7 +33,11 @@ def per_ue(run: RunData, sc: Scenario) -> pd.DataFrame:
         in_window = rx >= t0
         loss_window = lambda t: (t >= t0) & (t <= t1 - GRACE_S)  # noqa: E731
         n_sent = int(loss_window(sent).sum())
-        n_rcvd = int(loss_window(rx - delay).sum())
+        rx_sent = rx - delay
+        n_rcvd = int(loss_window(rx_sent).sum())
+        # Send time of the last delivered packet; the margin absorbs rounding in rx - delay.
+        last = rx_sent.max() + 1e-6 if len(rx_sent) else -np.inf
+        n_queued = int((loss_window(sent) & (sent > last)).sum())
         rows.append({
             "config": run.config, "n_ue": run.n_ue, "scheduler": run.scheduler,
             "seed": run.seed, "ue": i,
@@ -43,6 +49,7 @@ def per_ue(run: RunData, sc: Scenario) -> pd.DataFrame:
             "plr_pct": 100 * (1 - n_rcvd / n_sent) if n_sent else np.nan,
             "packets_sent": n_sent,
             "packets_received": n_rcvd,
+            "packets_queued_at_end": n_queued,
             "delay_samples": int(in_window.sum()),
             "delay_sum_ms": 1e3 * delay[in_window].sum(),
             "served_rb": run.served_rb,
@@ -62,6 +69,9 @@ def _cell(g: pd.DataFrame, sc: Scenario) -> pd.Series:
     def plr(d: pd.DataFrame) -> float:
         return 100 * (1 - d.packets_received.sum() / d.packets_sent.sum())
 
+    def queued(d: pd.DataFrame) -> float:
+        return 100 * d.packets_queued_at_end.sum() / d.packets_sent.sum()
+
     return pd.Series({
         "cell_throughput_mbps": g.throughput_mbps.sum(),
         "ue_throughput_mbps": g.throughput_mbps.mean(),
@@ -73,6 +83,8 @@ def _cell(g: pd.DataFrame, sc: Scenario) -> pd.Series:
         "centre_delay_ms": delay(centre),
         "edge_delay_ms": delay(edge),
         "plr_pct": plr(g),
+        "plr_dropped_pct": plr(g) - queued(g),
+        "plr_queued_pct": queued(g),
         "centre_plr_pct": plr(centre),
         "edge_plr_pct": plr(edge),
         "rb_utilisation_pct": 100 * g.served_rb.iloc[0] / sc.num_rb,

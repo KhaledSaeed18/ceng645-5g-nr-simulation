@@ -47,7 +47,10 @@ Mean over 10 independent replications, with the 95 % confidence half-width. Ever
 - **Proportional Fair does worse than Max C/I here, including for edge users.** With a fixed
   demand per UE, the efficiency Max C/I gains on near users frees resource blocks for the far
   ones. Proportional Fair spends them on the least efficient links, the cell delivers 14 % less,
-  and the larger backlog raises loss and delay for everyone.
+  and the larger backlog raises delay for everyone.
+- **In overload, most of the loss is backlog.** At 30 UEs, 10 of the 14 % lost with Max C/I
+  and 25 of the 28 % lost with Proportional Fair were packets still queued when the run ended.
+  Proportional Fair actually drops fewer packets (2.6 % against 4.1 %).
 - **At low load, loss is a coverage effect.** With 5 UEs the cell is mostly idle, yet UEs that
   wander towards the corners of the area fall below 0 dB SINR and lose packets.
 
@@ -170,7 +173,9 @@ cells. Every UE within 300 m of the gNB receives at least 95 % of its 1 Mbit/s; 
   length of the run.
 - **(d) Loss and RB utilisation.** Utilisation rises from 22 % to 60 % to 82 %. Loss is lowest at
   15 UEs: with only 5 UEs the edge third is a single UE, and when it wanders into poor coverage,
-  loss there is high and varies widely between runs.
+  loss there is high and varies widely between runs. At 30 UEs, 10 of the 14 % are packets
+  still queued when the run ends; the share dropped on the way, 4.1 %, is about the same as
+  at 15 UEs.
 
 **Checking against theory.** If a UE with mean CQI *c* has spectral efficiency η(*c*) from the
 3GPP CQI table (TS 38.214, Table 5.2.2.1-2), carrying its demand *D* needs
@@ -190,7 +195,10 @@ loss instead of more RB usage.
 
 Proportional Fair is behind on every metric: 14 % less cell throughput (22.5 against
 26.1 Mbit/s), lower edge-UE throughput (0.53 against 0.69 Mbit/s), a lower Jain index (0.90
-against 0.93), three times the delay and twice the loss.
+against 0.93), three times the delay and twice the loss. Panel (e) splits the loss:
+Proportional Fair drops fewer packets (2.6 % against 4.1 %) but leaves far more still queued
+at the end of the run (25.0 % against 10.1 %). Its extra loss is backlog, the same effect as
+its longer delay.
 
 ![Per-UE throughput against distance for both schedulers](figures/v2b_distance.png)
 
@@ -200,8 +208,8 @@ and since they need few resource blocks for their 1 Mbit/s, their queues empty q
 remaining blocks go to the far UEs anyway. Proportional Fair moves blocks towards the far UEs,
 whose links carry up to nine times fewer bits per block. The cell then delivers less in total,
 the backlog grows, and the damage spreads: centre-UE delay rises from 78 ms to 830 ms and
-centre-UE loss from 0.3 % to 4 %. With finite demand per user, the more efficient scheduler
-turns out to be the fairer one as well.
+centre-UE loss from 0.3 % to 4 %, nearly all of it still queued at the end. With finite
+demand per user, the more efficient scheduler turns out to be the fairer one as well.
 
 ![Transmissions during a run](figures/screenshots/qtenv_transmission.png)
 
@@ -216,7 +224,9 @@ All metrics use the window from the end of the warm-up to the end of the run.
   over the cell.
 - **Delay**: mean one-way delay from the server application to the UE application.
 - **Packet loss**: share of packets sent in the window that never arrive. Packets sent in the last
-  second are excluded, because they may still be in flight when the run ends.
+  second are excluded, because they may still be in flight when the run ends. Delivery to a UE
+  is in order, so the loss splits in two: a missing packet sent before the last delivered one
+  was dropped on the way, and one sent after it was still queued when the run stopped.
 - **RB utilisation**: mean allocated downlink resource blocks per slot over the 51 of the carrier.
 - **Centre and edge UEs**: the nearest and the farthest third of the UEs in each run, by mean
   distance to the gNB.

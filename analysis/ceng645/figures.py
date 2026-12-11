@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.patches import FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch, Patch
 
 from . import style
 from .settings import FIGURES, Scenario
@@ -46,6 +46,25 @@ def _bars(ax: Axes, s: pd.DataFrame, kpi: str) -> None:
                error_kw={"ecolor": style.INK, "elinewidth": 0.8})
     ax.set_xticks(range(len(order)), [SCHEDULER[k].label for k in order])
     ax.grid(axis="x", visible=False)
+
+
+def _loss_bars(ax: Axes, s: pd.DataFrame) -> None:
+    """Packet loss per scheduler, split into dropped (solid) and still queued at the end
+    (light); the error bar is the 95 % confidence interval of the total."""
+    order = ["MAXCI", "PF"]
+    s = s.set_index("scheduler").loc[order]
+    for i, sched in enumerate(order):
+        color = SCHEDULER[sched].color
+        dropped, queued = s.at[sched, "plr_dropped_pct"], s.at[sched, "plr_queued_pct"]
+        ax.bar(i, dropped, 0.6, color=color)
+        ax.bar(i, queued, 0.6, bottom=dropped, color=color, alpha=0.35, linewidth=0)
+        ax.errorbar(i, s.at[sched, "plr_pct"], yerr=s.at[sched, "plr_pct_ci95"], fmt="none",
+                    ecolor=style.INK, elinewidth=0.8)
+    ax.set_xticks(range(len(order)), [SCHEDULER[k].label for k in order])
+    ax.grid(axis="x", visible=False)
+    ax.legend(handles=[Patch(color=style.NEUTRAL, label="Dropped"),
+                       Patch(color=style.NEUTRAL, alpha=0.35, label="Queued at end")],
+              loc="upper left", handlelength=1.0)
 
 
 def _panel_label(ax: Axes, text: str) -> None:
@@ -282,13 +301,17 @@ def v2b_scheduler(summary: pd.DataFrame, sc: Scenario, **_) -> Figure:
         ("rb_utilisation_pct", "%", "(f) RB utilisation", False),
     ]
     for a, (kpi, ylabel, title, log) in zip(ax.flat, panels, strict=True):
-        _bars(a, s, kpi)
+        if kpi == "plr_pct":
+            _loss_bars(a, s)
+        else:
+            _bars(a, s, kpi)
         a.set_ylabel(ylabel)
         if log:
             a.set_yscale("log")
         _panel_label(a, title)
     ax[0, 0].axhline(30 * sc.demand_mbps, color=style.NEUTRAL, ls="--", lw=0.9)
     ax[0, 2].set_ylim(0, 1)
+    ax[1, 1].set_ylim(0, 50)  # room for the legend above the MaxCI bar
     ax[1, 2].set_ylim(0, 100)
     fig.tight_layout(h_pad=1.6, w_pad=1.6)
     return fig

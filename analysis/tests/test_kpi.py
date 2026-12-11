@@ -10,10 +10,11 @@ SC = Scenario(sim_time_s=30, warmup_s=5, num_rb=51, numerology=1, packet_bytes=1
               interval_s=0.01, replications=10)
 
 
-def _run(delay_s: float, drop_every: int = 0) -> RunData:
-    """One UE, one packet every 10 ms, constant delay, optionally every k-th packet lost."""
+def _run(delay_s: float, drop_every: int = 0, stop_s: float = np.inf) -> RunData:
+    """One UE, one packet every 10 ms, constant delay, optionally every k-th packet lost,
+    and nothing sent after stop_s delivered (a queue that never drains)."""
     sent = np.arange(0.5, 30, 0.01)
-    keep = np.ones(len(sent), bool)
+    keep = sent < stop_s
     if drop_every:
         keep[::drop_every] = False
     rx = sent[keep] + delay_s
@@ -35,6 +36,17 @@ def test_lossless_flow_delivers_the_offered_rate():
 def test_loss_ratio_counts_dropped_packets():
     ue = kpi.per_ue(_run(0.004, drop_every=10), SC).iloc[0]
     assert ue.plr_pct == pytest.approx(10.0, abs=0.2)
+    assert ue.packets_queued_at_end == 0
+
+
+def test_loss_is_split_into_dropped_and_still_queued():
+    # Every 10th packet dropped; nothing sent after 19 s delivered. The loss window (5-29 s)
+    # holds about 2400 packets: 140 dropped before 19 s, about 1000 sent after the last
+    # delivered one (18.99 s).
+    run = kpi.per_run(kpi.per_ue(_run(0.004, drop_every=10, stop_s=19), SC), SC).iloc[0]
+    assert run.plr_queued_pct == pytest.approx(100 * 1000 / 2400, abs=0.1)
+    assert run.plr_dropped_pct == pytest.approx(100 * 140 / 2400, abs=0.1)
+    assert run.plr_dropped_pct + run.plr_queued_pct == pytest.approx(run.plr_pct)
 
 
 def test_packets_in_flight_at_the_end_are_not_counted_as_lost():
