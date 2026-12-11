@@ -201,6 +201,12 @@ Proportional Fair drops fewer packets (2.6 % against 4.1 %) but leaves far more 
 at the end of the run (25.0 % against 10.0 %). Its extra loss is backlog, the same effect as
 its longer delay.
 
+Both schedulers run with the same seeds, so the UEs start and move identically under both and the
+comparison can be made seed by seed ([`results/v2b_paired.csv`](results/v2b_paired.csv)).
+Proportional Fair is behind on cell throughput, edge-UE throughput, Jain index and satisfied UEs
+in all ten seeds, and every difference above, the fewer dropped packets included, is larger than
+its paired 95 % confidence interval.
+
 ![Per-UE throughput against distance for both schedulers](figures/v2b_distance.png)
 
 The reason is the traffic. Proportional Fair is designed for full-buffer users who would take
@@ -268,7 +274,8 @@ simulation/           OMNeT++ project
 analysis/             Python package `ceng645`
   ceng645/            result export, KPIs, statistics, CQI capacity model, figures and diagrams
   tests/              unit tests
-results/              KPI tables (CSV): per UE, per run, summary, time series, CI convergence
+results/              KPI tables (CSV): per UE, per run, summary, time series, CI convergence,
+                      V2-B paired comparison
 figures/              figures as PDF and PNG; screenshots/ from the graphical runtime
 ```
 

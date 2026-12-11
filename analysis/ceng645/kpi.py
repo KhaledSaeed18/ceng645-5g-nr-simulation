@@ -149,3 +149,24 @@ def ci_convergence(run: pd.DataFrame, kpis: tuple[str, ...]) -> pd.DataFrame:
                 rows.append(dict(zip(KEYS, key, strict=True), replications=n, kpi=k,
                                  ci95_rel_pct=rel))
     return pd.DataFrame(rows)
+
+
+def paired(run: pd.DataFrame, config: str = "V2B_Scheduler", by: str = "scheduler",
+           base: str = "MAXCI", other: str = "PF") -> pd.DataFrame:
+    """Seed-by-seed difference (other minus base) of every KPI between two variants of one
+    experiment. Both variants run with the same seeds, so their UEs start and move identically;
+    the per-seed difference removes that shared variation (a paired comparison)."""
+    g = run[run.config == config]
+    kpis = [c for c in g.columns if c not in (*KEYS, "seed")]
+    a = g[g[by] == base].set_index("seed").sort_index()[kpis]
+    b = g[g[by] == other].set_index("seed").sort_index()[kpis]
+    if not a.index.equals(b.index):
+        raise ValueError(f"{base} and {other} were not run with the same seeds")
+    rows = []
+    for k in kpis:
+        d = (b[k] - a[k]).to_numpy(float)
+        rows.append({"config": config, "kpi": k, "base": base, "other": other,
+                     "base_mean": a[k].mean(), "other_mean": b[k].mean(),
+                     "difference": np.nanmean(d), "difference_ci95": ci_halfwidth(d),
+                     "seeds": len(d), "seeds_other_lower": int((d < 0).sum())})
+    return pd.DataFrame(rows)

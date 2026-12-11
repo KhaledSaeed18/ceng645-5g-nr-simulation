@@ -58,3 +58,25 @@ def test_cell_kpis_and_rb_utilisation():
     run = kpi.per_run(kpi.per_ue(_run(0.004), SC), SC).iloc[0]
     assert run.rb_utilisation_pct == pytest.approx(20.0)
     assert run.jain_index == pytest.approx(1.0)
+
+
+def test_paired_difference_is_taken_seed_by_seed():
+    seeds = range(4)
+    run = pd.DataFrame({
+        "config": "V2B_Scheduler", "n_ue": 30,
+        "scheduler": ["MAXCI"] * 4 + ["PF"] * 4,
+        "seed": [*seeds, *seeds],
+        # A large spread between seeds, but PF is always exactly 1 below Max C/I.
+        "cell_throughput_mbps": [10.0, 20.0, 30.0, 40.0, 9.0, 19.0, 29.0, 39.0],
+    })
+    row = kpi.paired(run).set_index("kpi").loc["cell_throughput_mbps"]
+    assert row.difference == pytest.approx(-1.0)
+    assert row.difference_ci95 == pytest.approx(0.0)
+    assert row.seeds_other_lower == 4
+
+
+def test_paired_comparison_needs_the_same_seeds():
+    run = pd.DataFrame({"config": "V2B_Scheduler", "n_ue": 30, "scheduler": ["MAXCI", "PF"],
+                        "seed": [0, 1], "cell_throughput_mbps": [10.0, 9.0]})
+    with pytest.raises(ValueError):
+        kpi.paired(run)

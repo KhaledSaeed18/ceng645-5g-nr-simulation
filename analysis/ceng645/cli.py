@@ -24,6 +24,7 @@ def compute() -> dict[str, pd.DataFrame]:
         "timeseries": kpi.timeseries(runs, sc),
         "ci_convergence": kpi.ci_convergence(
             run, ("cell_throughput_mbps", "delay_ms", "plr_pct", "rb_utilisation_pct")),
+        "v2b_paired": kpi.paired(run),
     }
     RESULTS.mkdir(exist_ok=True)
     for name, table in tables.items():
@@ -33,7 +34,8 @@ def compute() -> dict[str, pd.DataFrame]:
 
 def read() -> dict[str, pd.DataFrame]:
     tables = {n: pd.read_csv(RESULTS / f"{n}.csv")
-              for n in ("per_ue", "per_run", "summary", "timeseries", "ci_convergence")}
+              for n in ("per_ue", "per_run", "summary", "timeseries", "ci_convergence",
+                        "v2b_paired")}
     return tables | {"ue_full": tables["per_ue"].assign(served_rb=_served_rb(tables))}
 
 
