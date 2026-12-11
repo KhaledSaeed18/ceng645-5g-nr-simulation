@@ -30,16 +30,16 @@ network SingleCellNR
     submodules:
         // Simulation-wide helpers
         channelControl: LteChannelControl {
-            @display("p=60,40;is=s");
+            @display("p=150,50;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=60,100;is=s");
+            @display("p=150,130;is=s");
         }
         binder: Binder {
-            @display("p=60,160;is=s");
+            @display("p=150,210;is=s");
         }
         carrierAggregation: CarrierAggregation {
-            @display("p=60,220;is=s");
+            @display("p=150,290;is=s");
         }
 
         // Wired side: remote application server and 5G core user plane
@@ -61,7 +61,7 @@ network SingleCellNR
             @display("p=600,600");
         }
         extCell[numExtCells]: ExtCell {
-            @display("p=940,60;is=s");
+            @display("p=840,60;is=s");
         }
 
     connections:
