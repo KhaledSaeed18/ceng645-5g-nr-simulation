@@ -86,7 +86,7 @@ The same structure, inside the simulator:
 | gNB | 40 dBm, at the centre of the area |
 | UEs | 26 dBm (power class 2), random waypoint mobility at 1.5 m/s |
 | Channel | 3GPP urban macro (UMa) path loss with log-normal shadowing and Jakes fading |
-| Link adaptation | CQI feedback every 6 slots, target block error rate 1 % |
+| Link adaptation | CQI feedback every 6 ms, target block error rate 1 % |
 | Interference | 6 first-tier neighbour cells, 40 dBm, 50 % random RB load |
 | Traffic | CBR over UDP: 1250 B every 10 ms (1 Mbit/s) per UE |
 | Scheduler | Max C/I, or Proportional Fair (α = 0.01) |
