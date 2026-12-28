@@ -27,38 +27,47 @@ network SingleCellNR
         int numExtCells = default(6);
         @display("bgb=1000,1000;bgg=100,1,grey95");
 
+        // Drawing only: the coverage area is the 1000 m x 1000 m square at (0,0); the wired
+        // side and the helpers sit outside it, where they do not cover any UE.
+        @figure[wired](type=rectangle; pos=-1160,-60; size=1020,400; lineColor=#D3A94F; cornerRadius=20; fillColor=#F6ECE6; fillOpacity=0.8);
+        @figure[helpers](type=rectangle; pos=-1160,840; size=950,560; lineColor=#B0B0B0; cornerRadius=20; fillColor=#F5F5F5; fillOpacity=0.8);
+        @figure[submodules];
+        @figure[wiredTitle](type=label; pos=-1140,-75; anchor=sw; font=,10,bold; color=#2A2522; text="Internet and 5G core (wired)");
+        @figure[areaTitle](type=label; pos=0,-15; anchor=sw; font=,10,bold; color=#2A2522; text="Coverage area, 1000 m x 1000 m (radio)");
+        @figure[helpersTitle](type=label; pos=-1140,825; anchor=sw; font=,10,bold; color=#2A2522; text="Simulator helpers (not real devices)");
+
     submodules:
         // Simulation-wide helpers
         channelControl: LteChannelControl {
-            @display("p=150,50;is=s");
+            @display("p=-950,960;is=s");
         }
         configurator: Ipv4NetworkConfigurator {
-            @display("p=150,130;is=s");
+            @display("p=-450,960;is=s");
         }
         binder: Binder {
-            @display("p=150,210;is=s");
+            @display("p=-950,1230;is=s");
         }
         carrierAggregation: CarrierAggregation {
-            @display("p=150,290;is=s");
+            @display("p=-450,1230;is=s");
         }
 
         // Wired side: remote application server and 5G core user plane
         server: StandardHost {
-            @display("p=120,500;i=device/server");
+            @display("p=-1000,150;i=device/server");
         }
         router: Router {
-            @display("p=230,500;i=device/smallrouter");
+            @display("p=-650,150;i=device/smallrouter");
         }
         upf: Upf {
-            @display("p=340,500");
+            @display("p=-300,150");
         }
 
         // Radio access network
         gnb: gNodeB {
-            @display("p=500,500;is=vl");
+            @display("p=500,500;is=l");
         }
         ue[numUe]: NRUe {
-            @display("p=600,600");
+            @display("p=600,600;is=s");
         }
         extCell[numExtCells]: ExtCell {
             @display("p=840,60;is=s");

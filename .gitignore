@@ -14,6 +14,7 @@
 simulation/results/
 simulation/out/
 simulation/Makefile.*
+simulation/.qtenvrc
 *.vec
 *.vci
 *.sca
