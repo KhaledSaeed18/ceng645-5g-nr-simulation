@@ -12,9 +12,9 @@ Every number comes from 60 independent simulation runs, and every table and figu
 repository is regenerated from raw simulator output by one command.
 
 ![The network running in the OMNeT++ graphical runtime](figures/screenshots/qtenv_network.png)
-<sub>The baseline network in Qtenv, 6.26 s into a run: the gNB at the centre of the 1 km × 1 km
-area, 15 moving UEs, the wired path to the application server, and the six interfering
-neighbour cells around it.</sub>
+<sub>The baseline network in Qtenv, 6.24 s into a run: the gNB at the centre of the 1 km × 1 km
+coverage area with 15 moving UEs, the wired path from the application server on the left, and the
+six interfering neighbour cells (`extCell`) around it.</sub>
 
 ## Contents
 
@@ -75,7 +75,7 @@ the phones:
   half of the resource blocks. They carry no traffic of their own; they only add interference,
   so a UE near the edge of the area sees a weaker signal and stronger interference.
 
-The same structure, inside the simulator:
+The same structure, inside the simulator (drawn by `make qtenv`):
 
 | The gNB node | Its NR radio interface |
 |---|---|
@@ -256,12 +256,21 @@ make test lint                   # unit tests and style checks of the analysis c
 ```
 
 Raw simulation output (about 500 MB) is written to `simulation/results/` and is not part of the
-repository. To watch a run in the graphical runtime, open the project in the OMNeT++ IDE next to
-`inet` and `simu5G` and start the `Baseline` launch configuration, or run from `simulation/`:
+repository.
+
+To watch a run in the graphical runtime:
 
 ```bash
-simu5g -u Qtenv -n ".:$SIMU5G_ROOT/simulations" -c Baseline -r 0
+make qtenv                             # the baseline, run 0
+./simulation/qtenv.sh V2B_Scheduler 10 # any configuration and run number
 ```
+
+This also redraws the inside of the gNB, UEs, UPF, server and router with more space between the
+modules, as in the pictures above. `redraw_nodes.py` makes the redrawn copies of the INET and
+Simu5G NED files in `build/`; only positions, sizes and labels change, and a baseline run gives
+identical results with both sets. The project also opens in the OMNeT++ IDE next to `inet` and
+`simu5G`: the `Baseline` launch configuration shows the same network, with the frameworks'
+original drawings inside the nodes.
 
 ## Repository layout
 
@@ -271,6 +280,8 @@ simulation/           OMNeT++ project
   omnetpp.ini         experiments and run control
   params/             scenario parameters by topic (radio, channel, interference, topology, traffic, recording)
   run.sh              parallel batch runner
+  qtenv.sh            opens a run in the graphical runtime
+  redraw_nodes.py     clearer drawings of the node internals for qtenv.sh
 analysis/             Python package `ceng645`
   ceng645/            result export, KPIs, statistics, CQI capacity model, figures and diagrams
   tests/              unit tests
