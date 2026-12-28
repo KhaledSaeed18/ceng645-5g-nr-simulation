@@ -121,7 +121,7 @@ def architecture(**_) -> Figure:
         (0, 11, "Server", "CBR source\none per UE"),
         (17, 8, "Router", "IPv4"),
         (31, 11, "UPF", "5G core\nuser plane"),
-        (54, 21, "gNB", "PDCP · RLC · MAC · PHY\nMaxCI or PF scheduler\n3.5 GHz · 51 RBs"),
+        (54, 21, "gNB", "PDCP · RLC · MAC · PHY\nMax C/I or PF scheduler\n3.5 GHz · 51 RBs"),
         (87, 13, "UEs", "N = 5, 15, 30\nCBR sink"),
     ]
     for left, w, title, sub in nodes:
@@ -289,7 +289,7 @@ def v1_capacity_check(ue: pd.DataFrame, sc: Scenario, **_) -> Figure:
 
 @figure
 def v2b_scheduler(summary: pd.DataFrame, sc: Scenario, **_) -> Figure:
-    """MaxCI against Proportional Fair at N = 30."""
+    """Max C/I against Proportional Fair at N = 30."""
     s = summary[summary.config == "V2B_Scheduler"]
     fig, ax = plt.subplots(2, 3, figsize=(FULL_WIDTH, 10 * CM))
     panels = [
@@ -311,7 +311,7 @@ def v2b_scheduler(summary: pd.DataFrame, sc: Scenario, **_) -> Figure:
         _panel_label(a, title)
     ax[0, 0].axhline(30 * sc.demand_mbps, color=style.NEUTRAL, ls="--", lw=0.9)
     ax[0, 2].set_ylim(0, 1)
-    ax[1, 1].set_ylim(0, 50)  # room for the legend above the MaxCI bar
+    ax[1, 1].set_ylim(0, 50)  # room for the legend above the Max C/I bar
     ax[1, 2].set_ylim(0, 100)
     fig.tight_layout(h_pad=1.6, w_pad=1.6)
     return fig

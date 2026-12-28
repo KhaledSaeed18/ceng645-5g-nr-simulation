@@ -32,7 +32,7 @@ class Series:
 # The same scenario always has the same colour and marker, in every figure.
 LOAD = {5: Series("N = 5", MOSS, "s"), 15: Series("N = 15", TERRACOTTA, "o"),
         30: Series("N = 30", OCHRE, "^")}
-SCHEDULER = {"MAXCI": Series("MaxCI", TERRACOTTA, "o"), "PF": Series("PF", MOSS, "s")}
+SCHEDULER = {"MAXCI": Series("Max C/I", TERRACOTTA, "o"), "PF": Series("PF", MOSS, "s")}
 
 FONT_FAMILIES = ("IBM Plex Sans", "DejaVu Sans")
 

@@ -8,8 +8,8 @@ Simu5G 1.3.0 for the CENG645 Mobile Communication course project. It answers two
 2. **Which downlink scheduler serves a loaded cell better?** Max C/I against Proportional Fair
    at 30 users.
 
-Every number comes from 60 independent simulation runs, and every table and figure in this
-repository is regenerated from raw simulator output by one command.
+Every number comes from 60 simulation runs, 10 random seeds per configuration, and every result
+table and chart in this repository is regenerated from raw simulator output by one command.
 
 ![The network running in the OMNeT++ graphical runtime](figures/screenshots/qtenv_network.png)
 <sub>The baseline network in Qtenv, 6.24 s into a run: the gNB at the centre of the 1 km × 1 km
@@ -141,7 +141,7 @@ blocks to the best-ranked first:
   shows no start-up trend (left figure below).
 - **Number of replications.** With 10 replications, the 95 % confidence half-width of the cell
   throughput is 1.9 % of the mean at 15 UEs, 4.8 % at 30 UEs and 6.1 % at 5 UEs (right figure
-  below). At 15 UEs the interval is already below 3 % from the third replication; the noisier
+  below). At 15 UEs the interval stays below 3 % from the fourth replication on; the noisier
   5-UE case is the one that needs all ten.
 
 | Warm-up check | Confidence interval against replications |
@@ -155,7 +155,7 @@ blocks to the best-ranked first:
 ![SINR, CQI and throughput against distance](figures/baseline_radio.png)
 
 Radio quality falls steadily with distance from the gNB: the mean SINR drops from 63 dB for a UE
-a few metres away to about −3 dB near the corners of the area, and the reported CQI from 15 to
+16 m away to about −3 dB near the corners of the area, and the reported CQI from 15 to
 about 3.5. The CQI spread at a given distance comes from shadowing and from the interfering
 cells. Every UE within 300 m of the gNB receives at least 95 % of its 1 Mbit/s; beyond 300 m,
 22 % of UEs fall short of that. Centre UEs see 3.8 ms mean delay and no loss, edge UEs 29 ms and 10 % loss.
@@ -194,7 +194,7 @@ more RB usage.
 
 ![Max C/I against Proportional Fair](figures/v2b_scheduler.png)
 
-Proportional Fair is behind on every metric: 14 % less cell throughput (22.5 against
+Proportional Fair is behind on almost every metric: 14 % less cell throughput (22.5 against
 26.1 Mbit/s), lower edge-UE throughput (0.53 against 0.69 Mbit/s), a lower Jain index (0.90
 against 0.93), three times the delay and twice the loss. Panel (e) splits the loss:
 Proportional Fair drops fewer packets (2.6 % against 4.1 %) but leaves far more still queued
