@@ -24,6 +24,7 @@ six interfering neighbour cells (`extCell`) around it.</sub>
 - [Experiments and method](#experiments-and-method)
 - [Results in detail](#results-in-detail)
 - [Metrics](#metrics)
+- [Limits](#limits)
 - [Reproducing the study](#reproducing-the-study)
 - [Repository layout](#repository-layout)
 
@@ -88,8 +89,8 @@ The same structure, inside the simulator (drawn by `make qtenv`):
 | Bandwidth | 51 resource blocks, the NR allocation for a 20 MHz channel at 30 kHz |
 | gNB | 40 dBm, at the centre of the area |
 | UEs | 26 dBm (power class 2), random waypoint mobility at 1.5 m/s |
-| Channel | 3GPP urban macro (UMa) path loss with log-normal shadowing and Jakes fading |
-| Link adaptation | CQI feedback every 6 ms, target block error rate 1 % |
+| Channel | 3GPP urban macro (UMa) path loss, non-line-of-sight, with log-normal shadowing and Jakes fading |
+| Link adaptation | CQI feedback every 6 ms, target block error rate 1 %, error curves shifted by 5 dB |
 | Interference | 6 first-tier neighbour cells, 40 dBm, 50 % random RB load |
 | Traffic | CBR over UDP: 1250 B every 10 ms (1 Mbit/s) per UE |
 | Scheduler | Max C/I, or Proportional Fair (α = 0.01) |
@@ -208,6 +209,8 @@ in all ten seeds, and every difference above, the fewer dropped packets included
 its paired 95 % confidence interval.
 
 ![Per-UE throughput against distance for both schedulers](figures/v2b_distance.png)
+<sub>Every UE of every run. Values above 1 Mbit/s come from UEs that drain a backlog built up during
+the warm-up.</sub>
 
 The reason is the traffic. Proportional Fair is designed for full-buffer users who would take
 any capacity offered; here every UE wants exactly 1 Mbit/s. Max C/I serves the near UEs first,
@@ -241,6 +244,16 @@ All metrics use the window from the end of the warm-up to the end of the run.
   equal), and the share of UEs that receive at least 95 % of their demand.
 
 Each value is computed per run and then averaged over the replications.
+
+## Limits
+
+- **Run length.** At 30 UEs the queues grow until the run ends, so the delay and the queued loss
+  depend on the 30 s duration. They show that the cell is overloaded, not a steady-state value.
+- **Neighbour cells.** They are modelled as interference with a fixed 50 % load, not as full cells
+  with their own users.
+- **Error model.** The NR block error rate is approximated by shifted LTE curves.
+- **Traffic.** The scheduler comparison holds for a fixed demand of 1 Mbit/s per UE. Users who
+  take any capacity offered could favour Proportional Fair.
 
 ## Reproducing the study
 
